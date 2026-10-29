@@ -1,0 +1,15 @@
+
+# Local database configuration
+db.php
+
+# Environment secrets
+.env
+.env.*
+
+# Local development files
+db_test.php
+
+# Dependencies and temporary files
+vendor/
+node_modules/
+*.log

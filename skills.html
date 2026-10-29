@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Find Skills | SkillSync</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* ================= FIND SKILLS PAGE ================= */
+
+        .skills-page {
+            min-height: 100vh;
+            background: #0c1020;
+            padding-bottom: 100px;
+        }
+
+        .skills-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 90px 0 70px;
+            text-align: center;
+            background:
+                radial-gradient(
+                    circle at 50% 0%,
+                    rgba(91, 124, 250, 0.16),
+                    transparent 45%
+                ),
+                #080b18;
+        }
+
+        .skills-hero h1 {
+            color: white;
+            font-size: clamp(42px, 5vw, 64px);
+            font-weight: 800;
+            letter-spacing: -2.5px;
+            margin-bottom: 18px;
+        }
+
+        .skills-hero h1 span {
+            background: linear-gradient(100deg, #6f8cff, #9b7bff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .skills-hero p {
+            max-width: 600px;
+            margin: 0 auto 35px;
+            color: #8d96ad;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* Search */
+
+        .skill-search {
+            max-width: 650px;
+            margin: auto;
+            position: relative;
+        }
+
+        .skill-search input {
+            width: 100%;
+            height: 58px;
+            padding: 0 125px 0 52px;
+            color: white;
+            background: #111729;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 14px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .skill-search input::placeholder {
+            color: #68738c;
+        }
+
+        .skill-search input:focus {
+            border-color: rgba(91,124,250,.5);
+            box-shadow: 0 0 0 4px rgba(91,124,250,.08);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 19px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7583a8;
+            font-size: 18px;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 7px;
+            top: 7px;
+            bottom: 7px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 10px;
+            color: white;
+            background: #5b7cfa;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Categories */
+
+        .category-section {
+            padding: 70px 0 20px;
+        }
+
+        .category-title {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .category-btn {
+            padding: 10px 17px;
+            color: #9da7bd;
+            background: #111729;
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 10px;
+            font-size: 12px;
+            transition: .25s ease;
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            color: white;
+            background: rgba(91,124,250,.14);
+            border-color: rgba(91,124,250,.3);
+        }
+
+        /* Skills */
+
+        .all-skills-section {
+            padding-top: 55px;
+        }
+
+        .skills-page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .skills-page-heading h2 {
+            color: white;
+            font-size: 25px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .skill-count {
+            color: #737e97;
+            font-size: 12px;
+        }
+
+        .skill-item {
+            height: 100%;
+            padding: 25px;
+            background: #111729;
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 17px;
+            transition: .3s ease;
+        }
+
+        .skill-item:hover {
+            transform: translateY(-6px);
+            border-color: rgba(91,124,250,.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,.2);
+        }
+
+        .skill-item-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-radius: 13px;
+            color: #8da2ff;
+            background: rgba(91,124,250,.12);
+            font-size: 20px;
+        }
+
+        .skill-item-icon.purple {
+            color: #b095ff;
+            background: rgba(139,92,246,.12);
+        }
+
+        .skill-item-icon.green {
+            color: #62d9aa;
+            background: rgba(34,197,148,.1);
+        }
+
+        .skill-item-icon.orange {
+            color: #ffb86b;
+            background: rgba(255,184,107,.1);
+        }
+
+        .skill-item-icon.pink {
+            color: #f38bbd;
+            background: rgba(243,139,189,.1);
+        }
+
+        .skill-item h3 {
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .skill-item p {
+            color: #737e97;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .skill-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,.07);
+        }
+
+        .skill-stats span {
+            color: #69748d;
+            font-size: 10px;
+        }
+
+        .skill-stats a {
+            color: #8095ff;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .skill-stats a:hover {
+            color: white;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 576px) {
+
+            .skills-hero {
+                padding: 65px 0 50px;
+            }
+
+            .skills-hero h1 {
+                font-size: 42px;
+            }
+
+            .skill-search input {
+                padding-right: 20px;
+            }
+
+            .search-btn {
+                position: static;
+                width: 100%;
+                height: 48px;
+                margin-top: 10px;
+            }
+
+            .skill-search input {
+                height: 54px;
+            }
+
+            .skills-page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 7px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <nav class="navbar navbar-expand-lg skillsync-navbar">
+
+        <div class="container">
+
+            <a class="navbar-brand skillsync-logo" href="index.html">
+
+                <span class="logo-mark">
+                    <i class="bi bi-stars"></i>
+                </span>
+
+                <span>
+                    Skill<span>Sync</span>
+                </span>
+
+            </a>
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <ul class="navbar-nav mx-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active" href="skills.html">
+                            Find Skills
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Students
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#how-it-works">
+                            How It Works
+                        </a>
+                    </li>
+
+                </ul>
+
+                <div class="navbar-actions">
+
+                    <a href="login.html" class="login-btn">
+                        Log in
+                    </a>
+
+                    <a href="register.html" class="nav-cta">
+                        Get Started
+                        <i class="bi bi-arrow-up-right"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- ================= PAGE ================= -->
+
+    <main class="skills-page">
+
+
+        <!-- Hero -->
+
+        <section class="skills-hero">
+
+            <div class="container">
+
+                <span class="section-label">
+                    EXPLORE SKILLS
+                </span>
+
+                <h1>
+                    Find skills.
+                    <span>Find people.</span>
+                </h1>
+
+                <p>
+                    Discover students who have the skills you want
+                    to learn and share what you already know.
+                </p>
+
+
+                <!-- Search -->
+
+                <div class="skill-search">
+
+                    <i class="bi bi-search search-icon"></i>
+
+                    <input
+                        type="text"
+                        placeholder="Search for a skill, e.g. Python, Photoshop, JavaScript...">
+
+                    <button class="search-btn">
+                        Search
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Categories -->
+
+        <section class="category-section">
+
+            <div class="container">
+
+                <h2 class="category-title">
+                    Browse by category
+                </h2>
+
+                <div class="category-buttons">
+
+                    <button class="category-btn active">
+                        All Skills
+                    </button>
+
+                    <button class="category-btn">
+                        Programming
+                    </button>
+
+                    <button class="category-btn">
+                        Design
+                    </button>
+
+                    <button class="category-btn">
+                        Business
+                    </button>
+
+                    <button class="category-btn">
+                        Marketing
+                    </button>
+
+                    <button class="category-btn">
+                        Languages
+                    </button>
+
+                    <button class="category-btn">
+                        Academic
+                    </button>
+
+                    <button class="category-btn">
+                        Others
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Skills -->
+
+        <section class="all-skills-section">
+
+            <div class="container">
+
+                <div class="skills-page-heading">
+
+                    <h2>
+                        Popular skills
+                    </h2>
+
+                    <span class="skill-count">
+                        12 skills available
+                    </span>
+
+                </div>
+
+
+                <div class="row g-4">
+
+
+                    <!-- Web Development -->
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="skill-item">
+
+                            <div class="skill-item-icon">
+                                <i class="bi bi-code-slash"></i>
+                            </div>
+
+                            <h3>
+                                Web Development
+                            </h3>
+
+                            <p>
+                                HTML, CSS, JavaScript, React,
+                                PHP and modern web technologies.
+                            </p>
+
+                            <div class="skill-stats">
+
+                                <span>
+                                    86 students
+                                </span>
+
+                                <a href="#">
+                                    Explore →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- UI UX -->
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="skill-item">
+
+                            <div class="skill-item-icon purple">
+                                <i class="bi bi-palette"></i>
+                            </div>
+
+                            <h3>
+                                UI/UX Design
+                            </h3>
+
+                            <p>
+                                Learn interface design, user research,
+                                wireframing and prototyping.
+                            </p>
+
+                            <div class="skill-stats">
+
+                                <span>
+                                    64 students
+                                </span>
+
+                                <a href="#">
+                                    Explore →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Python -->
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="skill-item">
+
+                            <div class="skill-item-icon green">
+                                <i class="bi bi-filetype-py"></i>
+                            </div>
+
+                            <h3>
+                                Python
+                            </h3>
+
+                            <p>
+                                Programming, automation,
+                                data science and machine learning.
+                            </p>
+
+                            <div class="skill-stats">
+
+                                <span>
+                                    72 students
+                                </span>
+
+                                <a href="#">
+                                    Explore →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Java -->
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="skill-item">
+
+                            <div class="skill-item-icon orange">
+                                <i class="bi bi-cup-hot"></i>
+                            </div>
+
+                            <h3>
+                                Java Programming
+                            </h3>
+
+                            <p>
+                                Object-oriented programming,
+                                applications and problem solving.
+                            </p>
+
+                            <div class="skill-stats">
+
+                                <span>
+                                    51 students
+                                </span>
+
+                                <a href="#">
+                                    Explore →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Digital Marketing -->
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="skill-item">
+
+                            <div class="skill-item-icon pink">
+                                <i class="bi bi-megaphone"></i>
+                            </div>
+
+                            <h3>
+                                Digital Marketing
+                            </h3>
+
+                            <p>
+                                Social media, SEO, content creation
+                                and online marketing.
+                            </p>
+
+                            <div class="skill-stats">
+
+                                <span>
+                                    43 students
+                                </span>
+
+                                <a href="#">
+                                    Explore →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Photography -->
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="skill-item">
+
+                            <div class="skill-item-icon purple">
+                                <i class="bi bi-camera"></i>
+                            </div>
+
+                            <h3>
+                                Photography
+                            </h3>
+
+                            <p>
+                                Camera basics, composition,
+                                editing and creative photography.
+                            </p>
+
+                            <div class="skill-stats">
+
+                                <span>
+                                    38 students
+                                </span>
+
+                                <a href="#">
+                                    Explore →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="footer">
+
+        <div class="container">
+
+            <div class="footer-top">
+
+                <div>
+
+                    <a class="skillsync-logo" href="index.html">
+
+                        <span class="logo-mark">
+                            <i class="bi bi-stars"></i>
+                        </span>
+
+                        <span>
+                            Skill<span>Sync</span>
+                        </span>
+
+                    </a>
+
+                    <p>
+                        Learn. Share. Connect.
+                    </p>
+
+                </div>
+
+
+                <div class="footer-links">
+
+                    <a href="index.html">
+                        Home
+                    </a>
+
+                    <a href="skills.html">
+                        Skills
+                    </a>
+
+                    <a href="#">
+                        Students
+                    </a>
+
+                    <a href="index.html#how-it-works">
+                        How It Works
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="footer-bottom">
+
+                <span>
+                    © 2026 SkillSync. All rights reserved.
+                </span>
+
+                <span>
+                    Built for students, by students.
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Bootstrap -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>

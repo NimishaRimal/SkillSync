@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Connections | SkillSync</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --primary: #5b7cfa;
+            --purple: #8b5cf6;
+            --dark: #080b18;
+            --card: #101526;
+            --text: #d8def0;
+            --muted: #8d96ad;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: var(--dark);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: rgba(8,11,24,0.94);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border);
+            padding: 17px 0;
+        }
+
+        .brand {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .brand i {
+            color: #7c8fff;
+            margin-right: 7px;
+        }
+
+        .nav-link {
+            color: #aeb6ca !important;
+            font-size: 14px;
+            font-weight: 500;
+            margin-left: 20px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white !important;
+        }
+
+        .nav-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5b7cfa, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            margin-left: 25px;
+        }
+
+        /* PAGE */
+
+        .connections-page {
+            padding: 50px 0 80px;
+        }
+
+        .page-header {
+            margin-bottom: 35px;
+        }
+
+        .page-header h1 {
+            color: white;
+            font-size: 31px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .page-header h1 span {
+            color: #8b9eff;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* SEARCH */
+
+        .search-box {
+            background: linear-gradient(145deg, #11172a, #0d1221);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .search-box i {
+            color: #8b9eff;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 13px;
+        }
+
+        .search-box input::placeholder {
+            color: #687187;
+        }
+
+        /* SECTION */
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .section-title h2 {
+            color: white;
+            font-size: 19px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .count {
+            background: rgba(91,124,250,0.12);
+            border: 1px solid rgba(91,124,250,0.2);
+            color: #aab6ff;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        /* CONNECTION CARD */
+
+        .connection-card {
+            background: linear-gradient(145deg, #11172a, #0d1221);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 21px;
+            transition: 0.3s;
+        }
+
+        .connection-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(91,124,250,0.35);
+        }
+
+        .person {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 17px;
+        }
+
+        .person-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .person h5 {
+            color: white;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .person p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 0;
+        }
+
+        .skill-info {
+            font-size: 11px;
+            color: #9baaff;
+            background: rgba(91,124,250,0.1);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .message-btn {
+            flex: 1;
+            text-align: center;
+            border: 1px solid rgba(91,124,250,0.3);
+            color: #aab6ff;
+            padding: 9px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .message-btn:hover {
+            background: rgba(91,124,250,0.1);
+            color: white;
+        }
+
+        .view-btn {
+            flex: 1;
+            text-align: center;
+            background: linear-gradient(135deg, #5b7cfa, #765cf6);
+            color: white;
+            padding: 9px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .view-btn:hover {
+            color: white;
+            opacity: 0.9;
+        }
+
+        /* REQUESTS */
+
+        .requests-box {
+            background: linear-gradient(145deg, #11172a, #0d1221);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .request {
+            padding: 19px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .request:last-child {
+            border-bottom: none;
+        }
+
+        .request-user {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .request-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: #202944;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aab6ff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .request-user h5 {
+            color: white;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .request-user p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 0;
+        }
+
+        .request-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .accept-btn,
+        .decline-btn {
+            border: none;
+            padding: 9px 13px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .accept-btn {
+            background: linear-gradient(135deg, #5b7cfa, #765cf6);
+            color: white;
+        }
+
+        .decline-btn {
+            background: #1a2032;
+            border: 1px solid var(--border);
+            color: #8d96ad;
+        }
+
+        .accept-btn:hover {
+            opacity: 0.9;
+        }
+
+        .decline-btn:hover {
+            color: white;
+        }
+
+        /* EMPTY */
+
+        .empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+
+        .empty i {
+            font-size: 35px;
+            color: #687187;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 25px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 991px) {
+
+            .nav-link {
+                margin-left: 0;
+            }
+
+            .nav-avatar {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        @media (max-width: 576px) {
+
+            .connections-page {
+                padding-top: 30px;
+            }
+
+            .page-header h1 {
+                font-size: 25px;
+            }
+
+            .request {
+                align-items: flex-start;
+            }
+
+            .request-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+<!-- NAVBAR -->
+
+<nav class="navbar navbar-expand-lg sticky-top">
+
+    <div class="container">
+
+        <a class="brand" href="index.html">
+            <i class="bi bi-stars"></i>SkillSync
+        </a>
+
+        <button class="navbar-toggler bg-light"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard.html">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="skills.html">
+                        Find Skills
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="students.html">
+                        Students
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="connections.html">
+                        Connections
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="profile.html">
+                        <div class="nav-avatar">NS</div>
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- PAGE -->
+
+<section class="connections-page">
+
+    <div class="container">
+
+
+        <!-- HEADER -->
+
+        <div class="page-header">
+
+            <h1>
+                Your <span>Connections</span>
+            </h1>
+
+            <p>
+                Learn together, share knowledge, and grow your network.
+            </p>
+
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <div class="search-box">
+
+            <i class="bi bi-search"></i>
+
+            <input type="text"
+                   id="searchConnections"
+                   placeholder="Search your connections...">
+
+        </div>
+
+
+        <!-- PENDING REQUESTS -->
+
+        <div class="section-title">
+
+            <h2>
+                Pending Requests
+            </h2>
+
+            <span class="count">
+                3 Requests
+            </span>
+
+        </div>
+
+
+        <div class="requests-box mb-5">
+
+
+            <!-- REQUEST 1 -->
+
+            <div class="request">
+
+                <div class="request-user">
+
+                    <div class="request-avatar">
+                        PK
+                    </div>
+
+                    <div>
+
+                        <h5>Prakash Khatri</h5>
+
+                        <p>
+                            Wants to learn PHP from you
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="request-buttons">
+
+                    <button class="accept-btn"
+                            onclick="acceptRequest(this)">
+                        <i class="bi bi-check-lg"></i>
+                        Accept
+                    </button>
+
+                    <button class="decline-btn"
+                            onclick="declineRequest(this)">
+                        Decline
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- REQUEST 2 -->
+
+            <div class="request">
+
+                <div class="request-user">
+
+                    <div class="request-avatar">
+                        NP
+                    </div>
+
+                    <div>
+
+                        <h5>Nisha Pandey</h5>
+
+                        <p>
+                            Wants to learn Canva from you
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="request-buttons">
+
+                    <button class="accept-btn"
+                            onclick="acceptRequest(this)">
+                        <i class="bi bi-check-lg"></i>
+                        Accept
+                    </button>
+
+                    <button class="decline-btn"
+                            onclick="declineRequest(this)">
+                        Decline
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- REQUEST 3 -->
+
+            <div class="request">
+
+                <div class="request-user">
+
+                    <div class="request-avatar">
+                        AS
+                    </div>
+
+                    <div>
+
+                        <h5>Aarav Shah</h5>
+
+                        <p>
+                            Wants to learn JavaScript from you
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="request-buttons">
+
+                    <button class="accept-btn"
+                            onclick="acceptRequest(this)">
+                        <i class="bi bi-check-lg"></i>
+                        Accept
+                    </button>
+
+                    <button class="decline-btn"
+                            onclick="declineRequest(this)">
+                        Decline
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONNECTIONS -->
+
+        <div class="section-title">
+
+            <h2>
+                My Connections
+            </h2>
+
+            <span class="count">
+                6 Connections
+            </span>
+
+        </div>
+
+
+        <div class="row g-4" id="connectionsList">
+
+
+            <!-- ANISHA -->
+
+            <div class="col-md-6 col-lg-4 connection-item">
+
+                <div class="connection-card">
+
+                    <div class="person">
+
+                        <div class="person-avatar">
+                            AS
+                        </div>
+
+                        <div>
+
+                            <h5>Anisha Sharma</h5>
+
+                            <p>Frontend Developer</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="skill-info">
+                        <i class="bi bi-lightbulb"></i>
+                        React.js · JavaScript
+                    </div>
+
+                    <div class="buttons">
+
+                        <a href="#" class="message-btn">
+                            <i class="bi bi-chat"></i>
+                            Message
+                        </a>
+
+                        <a href="#" class="view-btn">
+                            View Profile
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ROHAN -->
+
+            <div class="col-md-6 col-lg-4 connection-item">
+
+                <div class="connection-card">
+
+                    <div class="person">
+
+                        <div class="person-avatar">
+                            RK
+                        </div>
+
+                        <div>
+
+                            <h5>Rohan Karki</h5>
+
+                            <p>Python Developer</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="skill-info">
+                        <i class="bi bi-lightbulb"></i>
+                        Python · Django
+                    </div>
+
+                    <div class="buttons">
+
+                        <a href="#" class="message-btn">
+                            <i class="bi bi-chat"></i>
+                            Message
+                        </a>
+
+                        <a href="#" class="view-btn">
+                            View Profile
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SNEHA -->
+
+            <div class="col-md-6 col-lg-4 connection-item">
+
+                <div class="connection-card">
+
+                    <div class="person">
+
+                        <div class="person-avatar">
+                            SM
+                        </div>
+
+                        <div>
+
+                            <h5>Sneha Mishra</h5>
+
+                            <p>UI/UX Designer</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="skill-info">
+                        <i class="bi bi-lightbulb"></i>
+                        Figma · UI/UX
+                    </div>
+
+                    <div class="buttons">
+
+                        <a href="#" class="message-btn">
+                            <i class="bi bi-chat"></i>
+                            Message
+                        </a>
+
+                        <a href="#" class="view-btn">
+                            View Profile
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRAKASH -->
+
+            <div class="col-md-6 col-lg-4 connection-item">
+
+                <div class="connection-card">
+
+                    <div class="person">
+
+                        <div class="person-avatar">
+                            PK
+                        </div>
+
+                        <div>
+
+                            <h5>Prakash Khatri</h5>
+
+                            <p>Full Stack Developer</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="skill-info">
+                        <i class="bi bi-lightbulb"></i>
+                        PHP · MySQL
+                    </div>
+
+                    <div class="buttons">
+
+                        <a href="#" class="message-btn">
+                            <i class="bi bi-chat"></i>
+                            Message
+                        </a>
+
+                        <a href="#" class="view-btn">
+                            View Profile
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- NISHA -->
+
+            <div class="col-md-6 col-lg-4 connection-item">
+
+                <div class="connection-card">
+
+                    <div class="person">
+
+                        <div class="person-avatar">
+                            NP
+                        </div>
+
+                        <div>
+
+                            <h5>Nisha Pandey</h5>
+
+                            <p>Digital Marketer</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="skill-info">
+                        <i class="bi bi-lightbulb"></i>
+                        SEO · Canva
+                    </div>
+
+                    <div class="buttons">
+
+                        <a href="#" class="message-btn">
+                            <i class="bi bi-chat"></i>
+                            Message
+                        </a>
+
+                        <a href="#" class="view-btn">
+                            View Profile
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- AARAV -->
+
+            <div class="col-md-6 col-lg-4 connection-item">
+
+                <div class="connection-card">
+
+                    <div class="person">
+
+                        <div class="person-avatar">
+                            AV
+                        </div>
+
+                        <div>
+
+                            <h5>Aarav Shah</h5>
+
+                            <p>Java Developer</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="skill-info">
+                        <i class="bi bi-lightbulb"></i>
+                        Java · SQL
+                    </div>
+
+                    <div class="buttons">
+
+                        <a href="#" class="message-btn">
+                            <i class="bi bi-chat"></i>
+                            Message
+                        </a>
+
+                        <a href="#" class="view-btn">
+                            View Profile
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="container text-center">
+
+        © 2026 SkillSync. Learn. Share. Connect.
+
+    </div>
+
+</footer>
+
+
+<script>
+
+    /* SEARCH CONNECTIONS */
+
+    document.getElementById("searchConnections")
+        .addEventListener("input", function () {
+
+            const search = this.value.toLowerCase();
+
+            const cards =
+                document.querySelectorAll(".connection-item");
+
+            cards.forEach(function (card) {
+
+                const text =
+                    card.innerText.toLowerCase();
+
+                if (text.includes(search)) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+
+            });
+
+        });
+
+
+    /* ACCEPT REQUEST */
+
+    function acceptRequest(button) {
+
+        const request =
+            button.closest(".request");
+
+        request.style.opacity = "0";
+
+        setTimeout(function () {
+
+            request.remove();
+
+        }, 300);
+
+    }
+
+
+    /* DECLINE REQUEST */
+
+    function declineRequest(button) {
+
+        const request =
+            button.closest(".request");
+
+        request.style.opacity = "0";
+
+        setTimeout(function () {
+
+            request.remove();
+
+        }, 300);
+
+    }
+
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,3 +1,92 @@
+<?php
+session_start();
+require_once "db.php";
+
+// Check if user is logged in
+if (!isset($_SESSION["user_id"])) {
+    header("Location: login.php");
+    exit();
+}
+
+$user_id = $_SESSION["user_id"];
+
+// Fetch logged-in user's information
+$sql = "SELECT id, full_name, email, bio, college, location, created_at
+        FROM users
+        WHERE id = ?";
+
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+
+$result = $stmt->get_result();
+$user = $result->fetch_assoc();
+
+$stmt->close();
+
+if (!$user) {
+    die("User profile not found.");
+}
+// Count the logged-in user's skills
+$count_sql = "SELECT COUNT(*) AS total FROM skills WHERE user_id = ?";
+$count_stmt = $conn->prepare($count_sql);
+$count_stmt->bind_param("i", $user_id);
+$count_stmt->execute();
+
+$count_result = $count_stmt->get_result();
+$skill_count = $count_result->fetch_assoc()['total'];
+
+$count_stmt->close();
+// Count accepted connections
+$connections_count_sql = "
+    SELECT COUNT(DISTINCT
+        CASE
+            WHEN requester_id = ? THEN receiver_id
+            ELSE requester_id
+        END
+    ) AS total
+    FROM skill_requests
+    WHERE status = 'accepted'
+    AND (requester_id = ? OR receiver_id = ?)
+";
+
+$connections_count_stmt = $conn->prepare($connections_count_sql);
+$connections_count_stmt->bind_param("iii", $user_id, $user_id, $user_id);
+$connections_count_stmt->execute();
+
+$connections_count = $connections_count_stmt
+    ->get_result()->fetch_assoc()['total'];
+
+$connections_count_stmt->close();
+// Count matching students
+$matches_sql = "
+    SELECT COUNT(DISTINCT teacher.user_id) AS total
+    FROM skills AS my_learn
+    JOIN skills AS teacher
+        ON LOWER(TRIM(my_learn.skill_name)) = LOWER(TRIM(teacher.skill_name))
+    WHERE my_learn.user_id = ?
+    AND my_learn.skill_type = 'learn'
+    AND teacher.skill_type = 'teach'
+    AND teacher.user_id != ?
+";
+
+$matches_stmt = $conn->prepare($matches_sql);
+$matches_stmt->bind_param("ii", $user_id, $user_id);
+$matches_stmt->execute();
+
+$matches_count = $matches_stmt->get_result()->fetch_assoc()['total'];
+$matches_stmt->close();
+// Fetch user's teaching skills and their levels
+$levels_sql = "SELECT skill_name, skill_level
+               FROM skills
+               WHERE user_id = ? AND skill_type = 'teach'
+               ORDER BY id DESC";
+
+$levels_stmt = $conn->prepare($levels_sql);
+$levels_stmt->bind_param("i", $user_id);
+$levels_stmt->execute();
+$levels_result = $levels_stmt->get_result();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -190,8 +279,7 @@
             background: linear-gradient(145deg, #11172a, #0d1221);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 26px;
-            height: 100%;
+            padding: 25px;
         }
 
         .card-title {
@@ -460,19 +548,19 @@
             <ul class="navbar-nav ms-auto align-items-lg-center">
 
                 <li class="nav-item">
-                    <a class="nav-link" href="dashboard.html">
+                    <a class="nav-link" href="dashboard.php">
                         Dashboard
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="skills.html">
+                    <a class="nav-link" href="find-skills.php">
                         Find Skills
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="students.html">
+                    <a class="nav-link" href="students.php">
                         Students
                     </a>
                 </li>
@@ -484,8 +572,9 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="profile.html">
-                        <div class="nav-avatar">NS</div>
+                    <a href="profile.php">
+                       <div class="nav-avatar"><?= strtoupper(substr($user['full_name'], 0, 1)) ?>
+                       </div>
                     </a>
                 </li>
 
@@ -512,12 +601,12 @@
             <div class="profile-main">
 
                 <div class="big-avatar">
-                    NS
+                    <?= strtoupper(substr($user['full_name'], 0, 1)) ?>
                 </div>
 
                 <div class="profile-details">
 
-                    <h1>Student Name</h1>
+                    <h1><?= htmlspecialchars($user['full_name']) ?></h1>
 
                     <div class="role">
                         BCA Student · SkillSync Member
@@ -527,27 +616,24 @@
 
                         <span>
                             <i class="bi bi-building"></i>
-                            Mechi Multiple Campus
+                            <?= htmlspecialchars($user['college'] ?? 'College not added') ?>
                         </span>
 
                         <span>
                             <i class="bi bi-geo-alt"></i>
-                            Nepal
+                            <?= htmlspecialchars($user['location'] ?? 'Location not added') ?>
                         </span>
 
                         <span>
                             <i class="bi bi-calendar3"></i>
-                            Joined 2026
+                           Joined <?= date('Y', strtotime($user['created_at'])) ?>
                         </span>
 
                     </div>
 
                 </div>
 
-                <a href="#" class="edit-btn">
-                    <i class="bi bi-pencil me-1"></i>
-                    Edit Profile
-                </a>
+                <a href="edit-profile.php" class="edit-btn">Edit Profile</a>
 
             </div>
 
@@ -577,10 +663,9 @@
                     </div>
 
                     <p class="bio">
-                        I'm a BCA student interested in technology,
-                        web development and learning new skills.
-                        I enjoy sharing what I know with other students
-                        and collaborating on interesting projects.
+                        <?= !empty($user['bio'])
+                        ? nl2br(htmlspecialchars($user['bio']))
+                        : 'No bio added yet.' ?>
                     </p>
 
                 </div>
@@ -597,31 +682,25 @@
                         <i class="bi bi-lightbulb"></i>
 
                     </div>
-
-                    <span class="skill-tag">
-                        HTML / CSS
-                    </span>
-
-                    <span class="skill-tag">
-                        JavaScript
-                    </span>
-
-                    <span class="skill-tag">
-                        Bootstrap
-                    </span>
-
-                    <span class="skill-tag">
-                        Python
-                    </span>
-
-                    <span class="skill-tag">
-                        PHP
-                    </span>
-
-                    <span class="skill-tag">
-                        MySQL
-                    </span>
-
+                    <?php
+                    $teach_sql = "SELECT skill_name FROM skills
+                    WHERE user_id = ? AND skill_type = 'teach'
+                    ORDER BY id DESC";
+                    $teach_stmt = $conn->prepare($teach_sql);
+                    $teach_stmt->bind_param("i", $user_id);
+                    $teach_stmt->execute();
+                    $teach_result = $teach_stmt->get_result();
+                    ?>
+                    <?php if ($teach_result->num_rows > 0): ?>
+                        <?php while ($skill = $teach_result->fetch_assoc()): ?>
+                            <span class="skill-tag">
+                                <?= htmlspecialchars($skill['skill_name']) ?>
+                            </span>
+                            <?php endwhile; ?>
+                            <?php else: ?>
+                                <p class="bio">No teaching skills added yet.</p>
+                                <?php endif; ?>
+                                <?php $teach_stmt->close(); ?>
                 </div>
 
 
@@ -636,27 +715,26 @@
                         <i class="bi bi-book"></i>
 
                     </div>
-
-                    <span class="skill-tag learn-tag">
-                        React.js
-                    </span>
-
-                    <span class="skill-tag learn-tag">
-                        UI/UX Design
-                    </span>
-
-                    <span class="skill-tag learn-tag">
-                        Figma
-                    </span>
-
-                    <span class="skill-tag learn-tag">
-                        Machine Learning
-                    </span>
-
-                    <span class="skill-tag learn-tag">
-                        Artificial Intelligence
-                    </span>
-
+                    <?php
+                    $learn_sql = "SELECT skill_name FROM skills
+                    WHERE user_id = ? AND skill_type = 'learn'
+                    ORDER BY id DESC";
+                    $learn_stmt = $conn->prepare($learn_sql);
+                    $learn_stmt->bind_param("i", $user_id);
+                    $learn_stmt->execute();
+                    $learn_result = $learn_stmt->get_result();
+                    ?>
+                    <?php if ($learn_result->num_rows > 0): ?>
+                        <?php while ($skill = $learn_result->fetch_assoc()): ?>
+                            <span class="skill-tag learn-tag">
+                                <?= htmlspecialchars($skill['skill_name']) ?>
+                            </span>
+                            <?php endwhile; ?>
+                            <?php else: ?>
+                                <p class="bio">No learning skills added yet.</p>
+                                <?php endif; ?>
+                                <?php $learn_stmt->close(); 
+                                ?>
                 </div>
 
 
@@ -671,70 +749,34 @@
                         <i class="bi bi-bar-chart"></i>
 
                     </div>
+                    <?php if ($levels_result->num_rows > 0): ?>
+
+    <?php while ($skill = $levels_result->fetch_assoc()): ?>
+
+        <div class="skill-item">
+
+            <div class="skill-label">
+
+                <span><?= htmlspecialchars($skill['skill_name']) ?></span>
+
+                <small><?= htmlspecialchars($skill['skill_level']) ?></small>
+
+            </div>
+
+        </div>
+
+    <?php endwhile; ?>
+
+<?php else: ?>
+
+    <p class="bio">No teaching skills added yet.</p>
+
+<?php endif; ?>
+
+<?php $levels_stmt->close(); ?>
 
 
-                    <div class="skill-item">
-
-                        <div class="skill-label">
-
-                            <span>HTML / CSS</span>
-
-                            <small>Advanced</small>
-
-                        </div>
-
-                        <div class="progress">
-
-                            <div class="progress-bar"
-                                 style="width:85%">
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="skill-item">
-
-                        <div class="skill-label">
-
-                            <span>JavaScript</span>
-
-                            <small>Intermediate</small>
-
-                        </div>
-
-                        <div class="progress">
-
-                            <div class="progress-bar"
-                                 style="width:68%">
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="skill-item">
-
-                        <div class="skill-label">
-
-                            <span>Python</span>
-
-                            <small>Intermediate</small>
-
-                        </div>
-
-                        <div class="progress">
-
-                            <div class="progress-bar"
-                                 style="width:62%">
-                            </div>
-
-                        </div>
-
-                    </div>
-
+                    
                 </div>
 
             </div>
@@ -763,7 +805,7 @@
 
                             <div class="stat">
 
-                                <h2>24</h2>
+                                <h2><?= (int) $connections_count ?></h2>
 
                                 <p>Connections</p>
 
@@ -775,8 +817,7 @@
 
                             <div class="stat">
 
-                                <h2>8</h2>
-
+                                <h2><?= (int) $skill_count ?></h2>
                                 <p>Skills</p>
 
                             </div>
@@ -787,7 +828,7 @@
 
                             <div class="stat">
 
-                                <h2>12</h2>
+                                <h2><?= (int) $matches_count ?></h2>
 
                                 <p>Matches</p>
 
@@ -823,7 +864,7 @@
 
                             <small>Email</small>
 
-                            <strong>student@example.com</strong>
+                            <strong><?= htmlspecialchars($user['email']) ?></strong>
 
                         </div>
 
@@ -840,7 +881,7 @@
 
                             <small>College</small>
 
-                            <strong>Mechi Multiple Campus</strong>
+                            <strong><?= htmlspecialchars($user['college'] ?? 'College not added') ?></strong>
 
                         </div>
 
@@ -857,7 +898,7 @@
 
                             <small>Location</small>
 
-                            <strong>Nepal</strong>
+                            <strong><?= htmlspecialchars($user['location'] ?? 'Location not added') ?></strong>
 
                         </div>
 
@@ -867,6 +908,24 @@
 
 
                 <!-- CONNECTIONS -->
+                 <?php
+                 $connection_sql = "SELECT DISTINCT u.id, u.full_name
+                 FROM skill_requests sr
+                 JOIN users u
+                 ON u.id = CASE
+                 WHEN sr.requester_id = ? THEN sr.receiver_id
+                 ELSE sr.requester_id
+                 END
+                 WHERE sr.status = 'accepted'
+                 AND (sr.requester_id = ? OR sr.receiver_id = ?)
+                 ORDER BY u.full_name ASC
+                 LIMIT 3
+                 ";
+                 $connection_stmt = $conn->prepare($connection_sql);
+                 $connection_stmt->bind_param("iii", $user_id, $user_id, $user_id);
+                 $connection_stmt->execute();
+                 $connection_result = $connection_stmt->get_result();
+                 ?>
 
                 <div class="card-box">
 
@@ -877,62 +936,27 @@
                         <i class="bi bi-people"></i>
 
                     </div>
-
-
-                    <div class="connection">
-
-                        <div class="connection-avatar">
-                            AS
-                        </div>
-
-                        <div>
-
-                            <h6>Anisha Sharma</h6>
-
-                            <p>Frontend Developer</p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="connection">
-
-                        <div class="connection-avatar">
-                            RK
-                        </div>
-
-                        <div>
-
-                            <h6>Rohan Karki</h6>
-
-                            <p>Python Developer</p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="connection">
-
-                        <div class="connection-avatar">
-                            SM
-                        </div>
-
-                        <div>
-
-                            <h6>Sneha Mishra</h6>
-
-                            <p>UI/UX Designer</p>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="students.html" class="view-all">
-                        View all connections →
-                    </a>
+                    <?php if ($connection_result->num_rows > 0): ?>
+                        <?php while ($connection = $connection_result->fetch_assoc()): ?>
+                            <div class="connection">
+                                <div class="connection-avatar">
+                                    <?= strtoupper(substr($connection['full_name'], 0, 1)) ?>
+                                </div>
+                                <div>
+                                    <h6>
+                                        <?= htmlspecialchars($connection['full_name']) ?>
+                                    </h6>
+                                    <p>SkillSync Member</p>
+                                </div>
+                            </div>
+                            <?php endwhile; ?>
+                            <?php else: ?>
+                                <p class="bio">You don't have any connections yet.</p>
+                                <?php endif; ?>
+                                <?php $connection_stmt->close(); ?>
+                                <a href="students.php" class="view-all">
+                                    View all connections →
+                                </a>
 
                 </div>
 

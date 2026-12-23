@@ -44,15 +44,16 @@ if (!$result) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 </head>
-<body class="bg-light">
+<body style="background-color: #080b18; color: white;">
 
 <div class="container py-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1>Student Reviews</h1>
-            <p class="text-muted">See feedback from SkillSync students.</p>
+            <p style="color: #aab1c5;">See feedback from SkillSync students.</p>
         </div>
-        <a href="dashboard.php" class="btn btn-outline-primary">
+        <a href="dashboard.php" class="btn"
+   style="background: #5b7cfa; color: white; border-radius: 8px;">
             Dashboard
         </a>
     </div>
@@ -61,7 +62,8 @@ if (!$result) {
         <div class="row g-4">
             <?php while ($review = $result->fetch_assoc()): ?>
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card h-100 border-0 shadow-sm"
+     style="background: #0c1020; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; color: white;">
                         <div class="card-body">
                             <h5>
                                 <?= htmlspecialchars($review["reviewee_name"]) ?>
@@ -92,10 +94,10 @@ if (!$result) {
                                     <?= nl2br(htmlspecialchars($review["feedback"])) ?>
                                 </p>
                             <?php else: ?>
-                                <p class="text-muted">No written feedback.</p>
+                                <p style="color: #aab1c5;">No written feedback.</p>
                             <?php endif; ?>
 
-                            <small class="text-muted">
+                            <small style="color: #aab1c5;">
                                 <?= htmlspecialchars(
                                     date("M d, Y", strtotime($review["created_at"]))
                                 ) ?>

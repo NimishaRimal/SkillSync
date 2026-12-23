@@ -14,6 +14,9 @@ $sql = "SELECT
             ss.id,
             ss.session_date,
             ss.meeting_note,
+            ss.meeting_method,
+            ss.meeting_link,
+            ss.meeting_location,
             ss.status,
             s.skill_name,
             CASE
@@ -57,18 +60,19 @@ $result = $stmt->get_result();
     >
 </head>
 
-<body class="bg-light">
+<body style="background-color: #080b18; color: white;">
 <div class="container py-5">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1>My Study Sessions</h1>
-            <p class="text-muted">
-                View your scheduled collaborative learning sessions.
-            </p>
+            <p style="color: #aab1c5;">
+    View your scheduled collaborative learning sessions.
+</p>
         </div>
 
-        <a href="my-requests.php" class="btn btn-primary">
+        <a href="my-requests.php" class="btn"
+   style="background: #5b7cfa; color: white; border-radius: 8px;">
             My Requests
         </a>
     </div>
@@ -78,7 +82,8 @@ $result = $stmt->get_result();
 
             <?php while ($session = $result->fetch_assoc()): ?>
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 shadow-sm border-0">
+                    <div class="card h-100 shadow-sm border-0"
+     style="background: #0c1020; border-radius: 14px; color: white;">
                         <div class="card-body">
 
                             <h5 class="card-title">
@@ -110,44 +115,84 @@ $result = $stmt->get_result();
                             </p>
 
                             <?php if (!empty($session["meeting_note"])): ?>
-                                <p class="mb-0">
-                                    <strong>Notes:</strong><br>
-                                    <?= nl2br(htmlspecialchars($session["meeting_note"])) ?>
-                                </p>
-                            <?php endif; ?>
-                            
+                               <p class="mb-0" style="color: #aab1c5;">
+    <strong style="color: white;">Notes:</strong><br>
+    <?= nl2br(htmlspecialchars($session["meeting_note"])) ?>
+</p>
+<?php endif; ?>
+  <div class="mt-3">
+    <strong>Meeting Method:</strong>
+    <?= htmlspecialchars($session["meeting_method"] ?? "Online") ?>
+
+    <?php if (($session["meeting_method"] ?? "") === "Online"): ?>
+
+        <?php if (!empty($session["meeting_link"])): ?>
+            <p class="mt-2">
+                <strong>Google Meet:</strong><br>
+                <a href="<?= htmlspecialchars($session["meeting_link"]) ?>"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   style="color: #8b9cff;">
+                    Join Meeting
+                </a>
+            </p>
+        <?php endif; ?>
+
+    <?php elseif (($session["meeting_method"] ?? "") === "In-person"): ?>
+
+        <p class="mt-2">
+            <strong>Location:</strong><br>
+            <?= htmlspecialchars($session["meeting_location"] ?? "") ?>
+        </p>
+
+    <?php endif; ?>
+</div>                          
 <?php if ($session["status"] === "scheduled"): ?>
+    <a href="edit-session.php?session_id=<?= (int) $session['id'] ?>"
+   class="btn btn-sm mt-3"
+   style="background: #8b5cf6; color: white; border-radius: 7px;">
+    Edit Schedule
+</a>
 
     <form action="complete-session.php" method="POST" class="mt-3"
           onsubmit="return confirm('Mark this study session as completed?');">
         <input type="hidden" name="session_id"
                value="<?= (int) $session['id'] ?>">
 
-        <button type="submit" class="btn btn-success btn-sm">
-            Mark Completed
-        </button>
+        <button type="submit" class="btn btn-sm"
+        style="background: #5b7cfa; color: white; border: none; border-radius: 7px;">
+    Mark Completed
+</button>
     </form>
+    <form action="delete-session.php" method="POST" class="mt-2"
+      onsubmit="return confirm('Are you sure you want to delete this study session?');">
+
+    <input type="hidden" name="session_id"
+           value="<?= (int) $session['id'] ?>">
+
+    <button type="submit" class="btn btn-sm"
+            style="background: #dc2626; color: white; border: none; border-radius: 7px;">
+        Delete Session
+    </button>
+</form>
     <?php elseif ($session["status"] === "completed"): ?>
 
     <a href="add-review.php?session_id=<?= (int) $session['id'] ?>"
-       class="btn btn-primary btn-sm mt-3">
-        Rate Partner
-    </a>
-
+   class="btn btn-sm mt-3"
+   style="background: #8b5cf6; color: white; border: none; border-radius: 7px;">
+    Rate Partner
+</a>
 <?php endif; ?>
-
-
-
-
-                        </div>
-                    </div>
-                </div>
+    </div>
+</div>
+</div>
             <?php endwhile; ?>
 
         </div>
 
     <?php else: ?>
-        <div class="alert alert-info">
+        <div class="alert"
+     style="background: #0c1020; color: #aab1c5; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;">
             You don't have any study sessions scheduled yet.
             Make sure a skill request has been accepted before scheduling.
         </div>

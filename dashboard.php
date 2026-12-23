@@ -1,10 +1,44 @@
 <?php
 session_start();
+require_once "db.php";
 
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
+
+$user_id = $_SESSION["user_id"];
+
+$sql = "SELECT full_name FROM users WHERE id = ?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+
+$result = $stmt->get_result();
+$user = $result->fetch_assoc();
+
+$stmt->close();
+// Count unique students with accepted skill requests
+$sql = "SELECT COUNT(DISTINCT
+            CASE
+                WHEN requester_id = ? THEN receiver_id
+                ELSE requester_id
+            END
+        ) AS total_connections
+        FROM skill_requests
+        WHERE status = 'accepted'
+        AND (requester_id = ? OR receiver_id = ?)";
+
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("iii", $user_id, $user_id, $user_id);
+$stmt->execute();
+
+$result = $stmt->get_result();
+$connection_data = $result->fetch_assoc();
+
+$total_connections = $connection_data["total_connections"];
+
+$stmt->close();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -540,19 +574,19 @@ if (!isset($_SESSION["user_id"])) {
             <ul class="navbar-nav ms-auto align-items-lg-center">
 
                 <li class="nav-item">
-                    <a class="nav-link active" href="dashboard.html">
+                    <a class="nav-link active" href="dashboard.php">
                         Dashboard
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="skills.html">
+                    <a class="nav-link" href="find-skills.php">
                         Find Skills
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="students.html">
+                    <a class="nav-link" href="students.php">
                         Students
                     </a>
                 </li>
@@ -564,10 +598,18 @@ if (!isset($_SESSION["user_id"])) {
                 </li>
 
                 <li class="nav-item">
-                    <a class="profile-btn" href="#">
-                        <div class="avatar">NS</div>
+                    <a class="profile-btn" href="profile.php">
+                        <div class="avatar">
+                            <?= strtoupper(substr($user['full_name'], 0, 1)) ?>
+                        </div>
                         <span>My Profile</span>
                     </a>
+                    <li class="nav-item">
+    <a class="nav-link text-danger" href="logout.php">
+        <i class="bi bi-box-arrow-right"></i>
+        Logout
+    </a>
+</li>
                 </li>
 
             </ul>
@@ -586,7 +628,7 @@ if (!isset($_SESSION["user_id"])) {
         <!-- Welcome -->
 
         <div class="welcome">
-            <h1>Welcome back, <span>Student!</span> 👋</h1>
+            <h1>Welcome back, <span><?= htmlspecialchars($user['full_name']) ?>!</span> 👋</h1>
             <p>Here’s what’s happening with your SkillSync account.</p>
         </div>
 
@@ -602,7 +644,7 @@ if (!isset($_SESSION["user_id"])) {
                         <i class="bi bi-people"></i>
                     </div>
 
-                    <h3>24</h3>
+                    <h3><?= $total_connections ?></h3>
                     <p>My Connections</p>
 
                 </div>
@@ -616,8 +658,19 @@ if (!isset($_SESSION["user_id"])) {
                         <i class="bi bi-lightbulb"></i>
                     </div>
 
-                    <h3>8</h3>
-                    <p>Skills Added</p>
+                    <h3>
+                        <?php
+                        $skill_sql = "SELECT COUNT(*) AS total FROM skills WHERE user_id = ?";
+                        $skill_stmt = $conn->prepare($skill_sql);
+                        $skill_stmt->bind_param("i", $user_id);
+                        $skill_stmt->execute();
+                        $skill_result = $skill_stmt->get_result();
+                        $skill_data = $skill_result->fetch_assoc();
+                        echo (int) $skill_data['total'];
+                        $skill_stmt->close();
+                        ?>
+                        </h3>
+                        <p>Skills Added</p>
 
                 </div>
             </div>
@@ -630,7 +683,23 @@ if (!isset($_SESSION["user_id"])) {
                         <i class="bi bi-person-plus"></i>
                     </div>
 
-                    <h3>5</h3>
+                    <h3>
+                        <?php
+                        $request_sql = "SELECT COUNT(*) AS total
+                        FROM skill_requests
+                        WHERE receiver_id = ? AND status = 'pending'";
+                        $request_stmt = $conn->prepare($request_sql);
+                        $request_stmt->bind_param("i", $user_id);
+                        $request_stmt->execute();
+
+                        $request_result = $request_stmt->get_result();
+                        $request_data = $request_result->fetch_assoc();
+
+                        echo (int) $request_data['total'];
+
+                        $request_stmt->close();
+                        ?>
+                        </h3>
                     <p>Pending Requests</p>
 
                 </div>
@@ -651,12 +720,12 @@ if (!isset($_SESSION["user_id"])) {
 
                     <div class="profile-top">
 
-                        <div class="profile-avatar">
-                            NS
-                        </div>
+                       <div class="profile-avatar">
+                        <?= strtoupper(substr($user['full_name'], 0, 1)) ?>
+                       </div>
 
                         <div>
-                            <h4>Student Name</h4>
+                            <h4><?= htmlspecialchars($user['full_name']) ?></h4>
                             <p>BCA Student</p>
                         </div>
 
@@ -678,7 +747,7 @@ if (!isset($_SESSION["user_id"])) {
 
                     </div>
 
-                    <a href="#" class="edit-profile">
+                    <a href="edit-profile.php" class="edit-profile">
                         <i class="bi bi-pencil me-1"></i>
                         Complete Profile
                     </a>
@@ -702,12 +771,25 @@ if (!isset($_SESSION["user_id"])) {
 
                     </div>
 
-                    <span class="skill-tag">HTML / CSS</span>
-                    <span class="skill-tag">JavaScript</span>
-                    <span class="skill-tag">Python</span>
-                    <span class="skill-tag">Bootstrap</span>
-                    <span class="skill-tag">PHP</span>
-
+                    <?php
+                    $teach_sql = "SELECT skill_name FROM skills
+                    WHERE user_id = ? AND skill_type = 'teach'
+                    ORDER BY id DESC";
+                    $teach_stmt = $conn->prepare($teach_sql);
+                    $teach_stmt->bind_param("i", $user_id);
+                    $teach_stmt->execute();
+                    $teach_result = $teach_stmt->get_result();
+                    ?>
+                    <?php if ($teach_result->num_rows > 0): ?>
+                        <?php while ($skill = $teach_result->fetch_assoc()): ?>
+                            <span class="skill-tag">
+                                <?= htmlspecialchars($skill['skill_name']) ?>
+                            </span>
+                            <?php endwhile; ?>
+                            <?php else: ?>
+                                <p>No teaching skills added yet.</p>
+                                <?php endif; ?>
+                                <?php $teach_stmt->close(); ?>
                 </div>
 
             </div>
@@ -727,16 +809,28 @@ if (!isset($_SESSION["user_id"])) {
 
                     </div>
 
-                    <span class="skill-tag learn-tag">React.js</span>
-                    <span class="skill-tag learn-tag">UI/UX Design</span>
-                    <span class="skill-tag learn-tag">Machine Learning</span>
-                    <span class="skill-tag learn-tag">Figma</span>
-
-                </div>
-
-            </div>
-
-        </div>
+                    <?php
+                    $learn_sql = "SELECT skill_name FROM skills
+                    WHERE user_id = ? AND skill_type = 'learn'
+                    ORDER BY id DESC";
+                    $learn_stmt = $conn->prepare($learn_sql);
+                    $learn_stmt->bind_param("i", $user_id);
+                    $learn_stmt->execute();
+                    $learn_result = $learn_stmt->get_result();
+                    ?>
+                    <?php if ($learn_result->num_rows > 0): ?>
+                        <?php while ($skill = $learn_result->fetch_assoc()): ?>
+                            <span class="skill-tag learn-tag">
+                                <?= htmlspecialchars($skill['skill_name']) ?>
+                            </span>
+                            <?php endwhile; ?>
+                            <?php else: ?>
+                                <p>No learning skills added yet.</p>
+                                <?php endif; ?>
+                                <?php $learn_stmt->close(); ?>
+                            </div>
+                        </div>
+                    </div>
 
 
         <!-- SUGGESTED STUDENTS -->
@@ -747,7 +841,7 @@ if (!isset($_SESSION["user_id"])) {
                 Suggested For You
             </h3>
 
-            <a href="students.html"
+            <a href="students.php"
                style="color:#9baaff;font-size:13px;">
                 View all →
             </a>
@@ -872,102 +966,92 @@ if (!isset($_SESSION["user_id"])) {
                     Connection Requests
                 </h3>
 
-                <div class="request-card">
+<div class="request-card">
 
-                    <div class="request">
+    <?php
+    $incoming_sql = "SELECT
+        skill_requests.id AS request_id,
+        skills.skill_name,
+        users.full_name AS student_name
+        FROM skill_requests
+        INNER JOIN skills
+            ON skill_requests.skill_id = skills.id
+        INNER JOIN users
+            ON skill_requests.requester_id = users.id
+        WHERE skill_requests.receiver_id = ?
+        AND skill_requests.status = 'pending'
+        ORDER BY skill_requests.created_at DESC
+        LIMIT 3";
 
-                        <div class="request-user">
+    $incoming_stmt = $conn->prepare($incoming_sql);
+    $incoming_stmt->bind_param("i", $user_id);
+    $incoming_stmt->execute();
+    $incoming_result = $incoming_stmt->get_result();
+    ?>
 
-                            <div class="request-avatar">
-                                PK
-                            </div>
+    <?php if ($incoming_result->num_rows > 0): ?>
 
-                            <div>
-                                <h6>Prakash Khatri</h6>
-                                <p>Wants to learn PHP from you</p>
-                            </div>
+        <?php while ($request = $incoming_result->fetch_assoc()): ?>
 
-                        </div>
+            <div class="request">
 
-                        <div class="request-actions">
+                <div class="request-user">
 
-                            <button class="accept">
-                                <i class="bi bi-check-lg"></i>
-                            </button>
-
-                            <button class="decline">
-                                <i class="bi bi-x-lg"></i>
-                            </button>
-
-                        </div>
-
+                    <div class="request-avatar">
+                        <?= strtoupper(substr($request['student_name'], 0, 1)) ?>
                     </div>
 
+                    <div>
+                        <h6>
+                            <?= htmlspecialchars($request['student_name']) ?>
+                        </h6>
 
-                    <div class="request">
-
-                        <div class="request-user">
-
-                            <div class="request-avatar">
-                                NP
-                            </div>
-
-                            <div>
-                                <h6>Nisha Pandey</h6>
-                                <p>Wants to learn Canva</p>
-                            </div>
-
-                        </div>
-
-                        <div class="request-actions">
-
-                            <button class="accept">
-                                <i class="bi bi-check-lg"></i>
-                            </button>
-
-                            <button class="decline">
-                                <i class="bi bi-x-lg"></i>
-                            </button>
-
-                        </div>
-
+                        <p>
+                            Wants to learn
+                            <?= htmlspecialchars($request['skill_name']) ?>
+                            from you
+                        </p>
                     </div>
 
+                </div>
 
-                    <div class="request">
+                <div class="request-actions">
 
-                        <div class="request-user">
+                    <form method="POST" action="update-request.php"
+                          class="d-flex gap-2">
 
-                            <div class="request-avatar">
-                                AS
-                            </div>
+                        <input type="hidden" name="request_id"
+                               value="<?= (int)$request['request_id'] ?>">
 
-                            <div>
-                                <h6>Aarav Shah</h6>
-                                <p>Wants to learn JavaScript</p>
-                            </div>
+                        <button type="submit" name="action"
+                                value="accept" class="accept">
+                            <i class="bi bi-check-lg"></i>
+                        </button>
 
-                        </div>
+                        <button type="submit" name="action"
+                                value="reject" class="decline">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
 
-                        <div class="request-actions">
-
-                            <button class="accept">
-                                <i class="bi bi-check-lg"></i>
-                            </button>
-
-                            <button class="decline">
-                                <i class="bi bi-x-lg"></i>
-                            </button>
-
-                        </div>
-
-                    </div>
+                    </form>
 
                 </div>
 
             </div>
 
+        <?php endwhile; ?>
 
+    <?php else: ?>
+
+        <p class="text-muted mb-0">
+            You don't have any pending requests yet.
+        </p>
+
+    <?php endif; ?>
+
+    <?php $incoming_stmt->close(); ?>
+
+</div>
             <div class="col-lg-5">
 
                 <h3 class="section-title">
@@ -976,7 +1060,7 @@ if (!isset($_SESSION["user_id"])) {
 
                 <div>
 
-                    <a href="skills.html" class="quick-action">
+                    <a href="find-skills.php" class="quick-action">
 
                         <i class="bi bi-search"></i>
 
@@ -985,7 +1069,7 @@ if (!isset($_SESSION["user_id"])) {
                     </a>
 
 
-                    <a href="students.html" class="quick-action">
+                    <a href="students.php" class="quick-action">
 
                         <i class="bi bi-people"></i>
 
@@ -994,16 +1078,24 @@ if (!isset($_SESSION["user_id"])) {
                     </a>
 
 
-                    <a href="register.html" class="quick-action">
+                    <a href="add-skill.php" class="quick-action">
 
                         <i class="bi bi-plus-circle"></i>
 
                         <span>Add or update my skills</span>
 
                     </a>
+                    <a href="my-skills.php" class="quick-action">
+                        <i class="bi bi-tools"></i>
+                        <span>Manage my skills</span>
+                    </a>
+                    <a href="my-study-sessions.php" class="quick-action">
+                        <i class="bi bi-calendar-check"></i>
+                         <span>My Study Sessions</span>
+                    </a>
 
 
-                    <a href="#" class="quick-action">
+                    <a href="profile.php" class="quick-action">
 
                         <i class="bi bi-person-circle"></i>
 

@@ -108,17 +108,104 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rate Study Partner | SkillSync</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+    <style>
+        body {
+            background: #080b18;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .review-card {
+            background: #0c1020;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .review-title {
+            color: #8b9cff;
+            font-weight: 800;
+        }
+
+        .skill-text {
+            color: #aab1c5;
+        }
+
+        .form-label {
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+
+        .form-select,
+        .form-control {
+            background-color: #151b32;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 9px;
+            padding: 12px;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            background-color: #151b32;
+            color: white;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 0.2rem rgba(139,92,246,0.2);
+        }
+
+        .form-select option {
+            background: #151b32;
+            color: white;
+        }
+
+        .form-control::placeholder {
+            color: #8992a8;
+        }
+
+        .btn-submit {
+            background: #5b7cfa;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 22px;
+            font-weight: 600;
+        }
+
+        .btn-submit:hover {
+            background: #4969e8;
+            color: white;
+        }
+
+        .btn-cancel {
+            color: #aab1c5;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 9px;
+            padding: 11px 22px;
+        }
+
+        .btn-cancel:hover {
+            background: #151b32;
+            color: white;
+        }
+    </style>
 </head>
-<body class="bg-light">
+
+<body>
 
 <div class="container py-5" style="max-width: 650px;">
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
-            <h1 class="h3 mb-2">Rate Your Study Partner</h1>
 
-            <p class="text-muted">
+    <div class="review-card">
+        <div class="card-body p-4 p-md-5">
+
+            <h1 class="h3 mb-2 review-title">
+                Rate Your Study Partner
+            </h1>
+
+            <p class="skill-text mb-4">
                 Skill: <?= htmlspecialchars($session["skill_name"]) ?>
             </p>
 
@@ -129,7 +216,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php endif; ?>
 
             <form method="POST">
-                <div class="mb-3">
+
+                <div class="mb-4">
                     <label for="rating" class="form-label">
                         Your Rating
                     </label>
@@ -154,29 +242,37 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </select>
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-4">
                     <label for="feedback" class="form-label">
                         Feedback (optional)
                     </label>
 
                     <textarea name="feedback" id="feedback"
-                              class="form-control" rows="4"
+                              class="form-control" rows="5"
                               maxlength="2000"
                               placeholder="Share your experience..."><?= htmlspecialchars($feedback) ?></textarea>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Submit Review
-                </button>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-submit">
+                        Submit Review
+                    </button>
 
-                <a href="my-study-sessions.php"
-                   class="btn btn-outline-secondary">
-                    Cancel
-                </a>
+                    <a href="my-study-sessions.php"
+                       class="btn btn-cancel">
+                        Cancel
+                    </a>
+                </div>
+
             </form>
+
         </div>
     </div>
+
 </div>
 
 </body>
 </html>
+
+
+

@@ -1,43 +1,164 @@
 
 <?php
+session_set_cookie_params([
+    "httponly" => true,
+    "secure" => true,
+    "samesite" => "Lax"
+]);
+
 session_start();
 require_once "db.php";
 
 $message = "";
-
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (
+    !isset($_POST["csrf_token"]) ||
+    !hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"])
+) {
+    http_response_code(403);
+    exit("Invalid request. Please refresh and try again.");
+}
+
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
+    $ip_address = $_SERVER["REMOTE_ADDR"] ?? "unknown";
 
-    $stmt = $conn->prepare(
-        "SELECT id, full_name, password_hash
-         FROM users WHERE email = ?"
+    // Check existing login attempts
+    $check = $conn->prepare(
+        "SELECT failed_attempts, locked_until
+         FROM login_attempts
+         WHERE email = ? AND ip_address = ?"
     );
 
-    if ($stmt === false) {
-        die("Login query failed: " . $conn->error);
+    if (!$check) {
+        die("Unable to process login. Please try again.");
     }
 
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $stmt->store_result();
+    $check->bind_param("ss", $email, $ip_address);
+    $check->execute();
+    $check->store_result();
 
-    if ($stmt->num_rows === 1) {
-        $stmt->bind_result($id, $full_name, $password_hash);
-        $stmt->fetch();
+    $failed_attempts = 0;
+    $locked_until = null;
 
-        if (password_verify($password, $password_hash)) {
+    if ($check->num_rows === 1) {
+        $check->bind_result($failed_attempts, $locked_until);
+        $check->fetch();
+    }
+
+    $check->close();
+
+    // Check whether the account is temporarily locked
+    if ($locked_until !== null && strtotime($locked_until) > time()) {
+
+        $message = "Too many failed attempts. Please try again after 15 minutes.";
+
+    } else {
+
+        // Reset expired lock
+        if ($locked_until !== null) {
+            $reset = $conn->prepare(
+                "UPDATE login_attempts
+                 SET failed_attempts = 0, locked_until = NULL
+                 WHERE email = ? AND ip_address = ?"
+            );
+
+            $reset->bind_param("ss", $email, $ip_address);
+            $reset->execute();
+            $reset->close();
+
+            $failed_attempts = 0;
+        }
+
+        // Check user credentials
+        $stmt = $conn->prepare(
+            "SELECT id, full_name, password_hash
+             FROM users WHERE email = ?"
+        );
+
+        if (!$stmt) {
+            die("Unable to process login. Please try again.");
+        }
+
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $stmt->store_result();
+
+        $valid_login = false;
+
+        if ($stmt->num_rows === 1) {
+            $stmt->bind_result($id, $full_name, $password_hash);
+            $stmt->fetch();
+
+            if (password_verify($password, $password_hash)) {
+                $valid_login = true;
+            }
+        }
+
+        $stmt->close();
+
+        if ($valid_login) {
+
+            // Clear failed attempts after successful login
+            $delete = $conn->prepare(
+                "DELETE FROM login_attempts
+                 WHERE email = ? AND ip_address = ?"
+            );
+
+            $delete->bind_param("ss", $email, $ip_address);
+            $delete->execute();
+            $delete->close();
+
             session_regenerate_id(true);
-            $_SESSION["user_id"] = $id;
-            $_SESSION["full_name"] = $full_name;
+$_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+$_SESSION["user_id"] = $id;
+$_SESSION["full_name"] = $full_name;
 
             header("Location: dashboard.php");
             exit;
+
+        } else {
+
+            $failed_attempts++;
+
+            $new_lock = null;
+
+            if ($failed_attempts >= 5) {
+                $new_lock = date("Y-m-d H:i:s", time() + 900);
+            }
+
+            // Save failed attempt
+            $save = $conn->prepare(
+                "INSERT INTO login_attempts
+                    (email, ip_address, failed_attempts, last_attempt, locked_until)
+                 VALUES (?, ?, ?, NOW(), ?)
+                 ON DUPLICATE KEY UPDATE
+                    failed_attempts = VALUES(failed_attempts),
+                    last_attempt = NOW(),
+                    locked_until = VALUES(locked_until)"
+            );
+
+            $save->bind_param(
+                "ssis",
+                $email,
+                $ip_address,
+                $failed_attempts,
+                $new_lock
+            );
+
+            $save->execute();
+            $save->close();
+
+            if ($failed_attempts >= 5) {
+                $message = "Too many failed attempts. Please try again after 15 minutes.";
+            } else {
+                $message = "Invalid email or password.";
+            }
         }
     }
-
-    $message = "Invalid email or password.";
-    $stmt->close();
 }
 ?>
 
@@ -576,6 +697,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <section class="auth-form-area">
 
                 <form class="auth-form" method="POST" action="login.php">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                     <?php if ($message !== ""): ?>
     <div class="alert alert-danger">
         <?php echo htmlspecialchars($message); ?>
